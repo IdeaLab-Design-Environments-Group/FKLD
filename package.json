@@ -1,0 +1,50 @@
+{
+  "name": "fkld",
+  "version": "0.1.0",
+  "description": "FKLD (Flexible Kirigami List Datastructure) — file format extension of FOLD for kirigami architecture design",
+  "main": "lib/index.js",
+  "scripts": {
+    "test": "npm run coffee && jest",
+    "test:only": "jest",
+    "build": "npm run coffee",
+    "coffee": "coffee --no-header --bare -o lib -c src",
+    "clean": "rm -rf lib"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/idealab-design-environments-group/FKLD.git"
+  },
+  "keywords": [
+    "kirigami",
+    "origami",
+    "fold",
+    "crease",
+    "pattern",
+    "architecture",
+    "fabrication",
+    "computational-design"
+  ],
+  "author": "Emre Dayangac",
+  "license": "MIT",
+  "devDependencies": {
+    "coffeescript": "^2.7.0",
+    "jest": "^26.6.3",
+    "jest-matcher-deep-close-to": "^2.0.1",
+    "jest-preset-coffeescript": "1.1.1"
+  },
+  "jest": {
+    "moduleFileExtensions": ["js", "json", "coffee", "litcoffee", "coffee.md"],
+    "testRegex": "/test/.*\\.coffee$",
+    "transform": {
+      "\\.(coffee|litcoffee|coffee\\.md)$": "<rootDir>/jest.transform.js"
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/lib/",
+      "/src/"
+    ]
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "^0.7.2"
+  }
+}
