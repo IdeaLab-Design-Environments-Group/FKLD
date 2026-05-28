@@ -1,0 +1,122 @@
+<!doctype html>
+<!--
+  CDN consumption demo
+  ====================
+
+  Once `fkld` is published to npm, this exact same HTML runs from any
+  webpage on the internet — no local install, no bundler.
+
+      <script src="https://unpkg.com/fkld/dist/fkld.min.js"></script>
+
+  The script tag exposes a global `FKLD` (UMD), so the script below works
+  in any browser without modules or bundlers.
+
+  Pin to a specific version in production:
+      <script src="https://unpkg.com/fkld@0.1.0/dist/fkld.min.js"></script>
+
+  jsDelivr serves the same files from a different CDN edge:
+      <script src="https://cdn.jsdelivr.net/npm/fkld/dist/fkld.min.js"></script>
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FKLD — CDN demo</title>
+  <!-- Pre-publish, fall back to the local bundle so this file is runnable now. -->
+  <script src="../dist/fkld.js"></script>
+  <style>
+    body { font: 14px/1.5 -apple-system, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    h1 { font-size: 18px; }
+    pre { background: #f4f1e4; border: 1px solid #d8d3c2; border-radius: 4px; padding: 12px; overflow-x: auto; font-size: 12px; }
+    .ok { color: #2c7a3d; } .bad { color: #b22222; }
+    code { background: #f4f1e4; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>FKLD CDN demo</h1>
+
+  <p>
+    With <code>&lt;script src="https://unpkg.com/fkld/dist/fkld.min.js"&gt;</code>
+    (or jsDelivr) the global <code>FKLD</code> is available in any web page
+    — no bundler, no install, no copy-pasted format files.
+  </p>
+
+  <h2>What this page exercises</h2>
+  <ul>
+    <li>Library version + namespace constant</li>
+    <li>Building an empty FKLD file</li>
+    <li>Setting cut subtypes, molecules, materials, universal kirigami metadata</li>
+    <li>Serialise → parse round trip</li>
+    <li>Full validation pipeline</li>
+  </ul>
+
+  <h2>Live output</h2>
+  <pre id="out"></pre>
+
+  <script>
+    const out = document.getElementById('out');
+    const log = (s, cls = '') => {
+      const span = document.createElement('span');
+      if (cls) span.className = cls;
+      span.textContent = s + '\n';
+      out.appendChild(span);
+    };
+
+    try {
+      log(`FKLD.spec.VERSION  → ${FKLD.spec.VERSION}`);
+      log(`FKLD.spec.NAMESPACE → ${FKLD.spec.NAMESPACE}`);
+      log(`Modules exposed: ${Object.keys(FKLD).join(', ')}`);
+      log('');
+
+      // Build a tiny kirigami pattern from scratch.
+      const file = FKLD.io.empty({ creator: 'CDN demo', unit: 'mm' });
+      file.vertices_coords = [[0,0],[1,0],[1,1],[0,1]];
+      file.edges_vertices  = [[0,1],[1,2],[2,3],[3,0],[0,2]];
+      file.edges_assignment = ['B','B','B','B','C'];
+
+      // Add FKLD metadata.
+      FKLD.cuts.setCutType(file, 4, 'minor');
+      FKLD.molecules.setMolecule(file, 4, { theta: 0.5, width: 12, depth: 1.5 });
+      FKLD.curvature.setVertex(file, 0, { class: 'positive', defect: 0.3, reliefStrategy: 'molecule' });
+      FKLD.materials.setFaceMaterial(file, 0, { materialId: 'bristol-250', thickness: 0.31, structuralRole: 'skin', panelId: 'P-1' });
+      FKLD.kirigami.set(file, {
+        scale: 'meso',
+        scaleMeters: 0.001,
+        application: 'CDN demo: single-edge tab',
+        actuation: ['manual'],
+        fabrication: { method: 'cricut', kerf: 0.1, minFeature: 0.5, maxSheetSize: [305, 305] },
+        materialLibrary: [
+          { id: 'bristol-250', name: 'Bristol Board 250 gsm', E: 4500, sigmaY: 35, thickness: 0.31 }
+        ],
+      });
+
+      log('Constructed file keys:');
+      log('  ' + Object.keys(file).join('\n  '));
+      log('');
+
+      log(`Major cuts:       ${FKLD.cuts.majorCuts(file)}`);
+      log(`Minor cuts:       ${FKLD.cuts.minorCuts(file)}`);
+      log(`Molecule edges:   ${FKLD.molecules.moleculeEdges(file)}`);
+      log(`Positive verts:   ${FKLD.curvature.positiveVertices(file)}`);
+      log(`Cut histogram:    ${JSON.stringify(FKLD.filter.cutHistogram(file))}`);
+      log('');
+
+      // Round-trip through io.
+      const json = FKLD.io.serialize(file, { pretty: false });
+      const back = FKLD.io.parse(json, { validate: true });
+      log(`Round-trip:       ${JSON.stringify(back) === JSON.stringify(file) ? 'OK' : 'mismatch'}`,
+          JSON.stringify(back) === JSON.stringify(file) ? 'ok' : 'bad');
+
+      const problems = FKLD.io.validate(file);
+      log(`Validation:       ${problems.length === 0 ? 'passed' : problems.length + ' problems'}`,
+          problems.length === 0 ? 'ok' : 'bad');
+      if (problems.length) log('  ' + problems.join('\n  '));
+      log('');
+
+      log(`fkld:meta_kirigami:\n${JSON.stringify(file['fkld:meta_kirigami'], null, 2)}`);
+    } catch (err) {
+      log('ERROR: ' + err.message, 'bad');
+      console.error(err);
+    }
+  </script>
+</body>
+</html>
