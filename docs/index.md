@@ -16,6 +16,7 @@ its own responsibility and validation rules.
 - [IO](io.md): parse, serialize, read, write, and validate FKLD files.
 - [Bridge](bridge.md): convert between FKLD files and AKDE-style FoldNet data.
 - [Filter](filter.md): FOLD filter re-export plus FKLD cut-subtype helpers.
+- [Circuit extension](../extensions/circuit/README.md): electronics on a pattern, not part of the core.
 - [Vendored FOLD](fold.md): the upstream FOLD source tree and how it is used here.
 
 ## Data Model
@@ -49,6 +50,7 @@ FKLD.filter
 ## Working Files
 
 - `src/` contains the CoffeeScript source.
+- `extensions/` contains optional extensions that the core does not load.
 - `lib/` contains compiled JavaScript.
 - `test/` covers the exported behavior.
 - `examples/fold-upstream/` contains upstream FOLD fixtures used for interop checks.

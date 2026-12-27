@@ -20,4 +20,8 @@ documentation is split into module-level files under [`docs/`](docs/index.md):
 - [Filter](docs/filter.md)
 - [Vendored FOLD](docs/fold.md)
 
+Extensions live in [`extensions/`](extensions/), outside the core:
+
+- [Circuit](extensions/circuit/README.md): parts, nets, connectors and routing on a pattern
+
 Use `npm test` to compile the CoffeeScript sources and run the test suite.
